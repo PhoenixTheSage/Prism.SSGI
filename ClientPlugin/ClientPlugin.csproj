@@ -9,7 +9,7 @@
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>2.2.3</Version>
+    <Version>2.2.4</Version>
     <AssemblyVersion>2.2.3.0</AssemblyVersion>
     <FileVersion>2.2.3.0</FileVersion>
     <DefineConstants>$(DefineConstants);DEV</DefineConstants>

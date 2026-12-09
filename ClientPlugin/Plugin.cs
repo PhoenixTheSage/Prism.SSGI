@@ -85,6 +85,7 @@ public class Plugin : IPlugin
 
     public void Update()
     {
+        AnomalyConsumerDemand.Update(SSGIConfig?.Enabled == true);
         PluginStatusPage.TryInstall("SSGI", SSGI.SSGIStatus.Show);
         AnomalyTerminalHook.TryInstall();
         if (Anomaly.AnomalyRenderer.AllowGuestWork)
@@ -102,6 +103,7 @@ public class Plugin : IPlugin
 
     public void Dispose()
     {
+        AnomalyConsumerDemand.Release();
         SSGI.SsgiGuest.Dispose();
         SSGIConfig?.FlushPending(true);
         SatelliteAssembly.Reset();

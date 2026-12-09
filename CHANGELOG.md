@@ -1,5 +1,10 @@
 # Prism.SSGI changelog
 
+## 2.2.4 — 2026-12-09
+
+- Deploy the core and DX11 companion to Pulsar Local after each build.
+- Declare Anomaly owned-product demand (velocity, depth, Hi-Z, history, reactive mask) while enabled and release it on disposal, so Anomaly can skip producers nobody needs; older Anomaly hosts keep their existing behavior.
+
 ## 2.2.3 — 2026-10-23
 
 - Prepare Vulkan uniforms from portable render callbacks and restore temporal rejection.
