@@ -87,9 +87,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Remove="SSGI\SSGIPass.cs" />
-    <Compile Remove="SSGI\SsgiDx11Entry.cs" />
-    <Compile Remove="Common\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -112,8 +109,7 @@
 
   <ItemGroup><PackageReference Include="Mono.Cecil" Version="0.11.6" /></ItemGroup>
 
-  <!-- Copy the core and its matching DX11 companion to Pulsar's Local folder for this runtime.
-       BuildDx11Satellite (Directory.Build.targets) runs first. Use -p:RunPostBuildEvent=Never to skip. -->
+  <!-- Copy the plugin to Pulsar's Local folder for this runtime. Use -p:RunPostBuildEvent=Never to skip. -->
   <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(RunPostBuildEvent)' != 'Never' AND '$(TargetFramework)' != ''">
     <PropertyGroup>
       <DeploySourceDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(OutputPath)').TrimEnd('\').TrimEnd('/'))</DeploySourceDir>
@@ -123,4 +119,28 @@
     <Exec Condition="!$([MSBuild]::IsOSPlatform('Windows'))"
           Command="sh &quot;$(MSBuildProjectDirectory)/Deploy.sh&quot; &quot;$(AssemblyName).dll&quot; &quot;$(DeploySourceDir)&quot; &quot;$(TargetFramework)&quot;" />
   </Target>
+  <!-- DX11 code lives in this assembly behind AnomalyRenderer.AllowDx11Device; Vulkan never runs it. -->
+  <ItemGroup>
+    <Reference Include="SharpDX">
+      <HintPath>$(Bin64)\SharpDX.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SharpDX.D3DCompiler">
+      <HintPath>$(Bin64)\SharpDX.D3DCompiler.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SharpDX.Direct3D11">
+      <HintPath>$(Bin64)\SharpDX.Direct3D11.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SharpDX.DXGI">
+      <HintPath>$(Bin64)\SharpDX.DXGI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRage.Render11">
+      <HintPath>$(Bin64)\VRage.Render11.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Publicize Include="VRage.Render11" IncludeCompilerGeneratedMembers="false" />
+  </ItemGroup>
 </Project>

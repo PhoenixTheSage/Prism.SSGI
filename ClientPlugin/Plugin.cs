@@ -106,7 +106,6 @@ public class Plugin : IPlugin
         AnomalyConsumerDemand.Release();
         SSGI.SsgiGuest.Dispose();
         SSGIConfig?.FlushPending(true);
-        SatelliteAssembly.Reset();
     }
 
     static void EnsureConfig()

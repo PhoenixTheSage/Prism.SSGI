@@ -1,19 +1,15 @@
 using System;
-using System.IO;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-
-[assembly: InternalsVisibleTo("Prism.SSGI.Dx11")]
 
 namespace ClientPlugin;
 
 /// <summary>
-/// Loads Prism.SSGI.Dx11 only while the process is on the DX11 renderer.
-/// The main plugin assembly does not reference SharpDX or VRage.Render11.
+/// Reaches the DX11 SSGI entry only while the process is on the DX11 renderer.
+/// That entry and the SVGF passes share this assembly and touch SharpDX and
+/// VRage.Render11; they are reached only by reflection, so Vulkan never runs them.
 /// </summary>
 static class SsgiDx11Host
 {
-    static Assembly dx11;
     static bool closed;
     static bool initialized;
     static bool guestDisabled;
@@ -31,7 +27,7 @@ static class SsgiDx11Host
         if (!Anomaly.AnomalyRenderer.AllowDx11Device)
         {
             closed = Anomaly.AnomalyRenderer.Decided;
-            status = "DX11 companion not required on " + Anomaly.AnomalyRenderer.ActiveName;
+            status = "DX11 SSGI not required on " + Anomaly.AnomalyRenderer.ActiveName;
             return;
         }
         if (!guestDisabled)
@@ -50,22 +46,11 @@ static class SsgiDx11Host
             return false;
         try
         {
-            if (dx11 == null)
-            {
-                string path = SatelliteAssembly.Find("Prism.SSGI.Dx11.dll", typeof(SsgiDx11Host).Assembly);
-                if (!File.Exists(path))
-                {
-                    Report("DX11 companion missing: " + path);
-                    return false;
-                }
-                dx11 = SatelliteAssembly.Load(path, typeof(SsgiDx11Host).Assembly);
-                Report("DX11 companion loaded: " + path);
-            }
-            var entry = dx11.GetType("ClientPlugin.SSGI.SsgiDx11Entry", true);
+            var entry = typeof(SsgiDx11Host).Assembly.GetType("ClientPlugin.SSGI.SsgiDx11Entry", true);
             var call = entry.GetMethod(method, BindingFlags.Public | BindingFlags.Static)
                 ?? throw new MissingMethodException(entry.FullName, method);
             call.Invoke(null, null);
-            status = "DX11 companion initialized";
+            status = "DX11 SSGI initialized";
             return true;
         }
         catch (Exception e)
